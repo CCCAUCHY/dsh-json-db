@@ -151,6 +151,10 @@
 - 大 checkpoint/redo 首次打开会完整读取并回放当前 redo；这是从 checkpoint 恢复的固定成本。
 - 同一 profile 建议只挂载一次。
 
+## 使用范例
+
+- [会话记忆](examples/session-memory/README.md)：只使用三个数据库工具实现带目录、写入、召回、删除和导出的会话记忆，不需要额外插件或向量服务。
+
 ## 文件
 
 - [index.js](index.js)：插件入口和三个数据库工具
