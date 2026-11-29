@@ -59,7 +59,7 @@
 | `notes.today` | 当前会话命名空间，路径 `notes.today` |
 | `@<完整会话 id>.notes` | 另一个会话命名空间，只读；完整 id 是 `exec.agent.id` 的原值（可能带 `session-`，也可能是子代理裸 UUID） |
 | `@global.notes.today` | `@global` 的 `notes.today` |
-| `@global` / `@<完整会话 id>` | 省略路径时读取整个命名空间对象 |
+| `@global` / `@<完整会话 id>` | 不带键后缀时读取整个值 |
 
 - 只支持普通路径、`@global` 和 `@<完整会话 id>`；不会自动补 `session-`，不会猜其他形式；`@self`、`@session:` 和其他别名都不存在。
 - `seq` 是整个会话 journal 的序号，不是单键写入次数；当前 checkpoint 之前的历史已经不可回放，查询会报 `HISTORY_UNAVAILABLE`。

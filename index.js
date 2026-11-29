@@ -51,7 +51,7 @@ const DEL_DESCRIPTION = [
 ].join('\n')
 
 const KEY_DESCRIPTION = 'Dotted path in the current session. Must be non-empty, must not contain "@" anywhere, and must not contain empty segments (for example "a..b"). Array path segments must be numeric and must not skip beyond the current length.'
-const GET_KEY_DESCRIPTION = 'Dotted path in your session, or @<full-session-id>.<path> for another session, or @global.<path>. Omit .<path> to read the whole value.'
+const GET_KEY_DESCRIPTION = 'Dotted path in your session, e.g. <key1>.<key2>; or @<full-session-id>.<key> for another session; or @global.<key>. Use @<full-session-id> or @global without a suffix to read the whole value.'
 const VALUE_DESCRIPTION = 'Any lossless JSON value: object, array, string, number, boolean, or null. The addressed key is replaced, not merged; missing intermediate objects are created and scalar intermediates are replaced.'
 
 /** Resolve configuration defaults for direct calls without the loader schema. */
