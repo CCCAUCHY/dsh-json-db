@@ -35,26 +35,24 @@ export const Config = z.object({
 const GET_DESCRIPTION = [
   'Read one value from the JSON database.',
   '',
-  'key is a dotted path. "notes.today" reads the current session. "@<full-session-id>.notes" reads another session (read-only); use the exact session ID. "@global.notes" reads the global data. Missing keys fail.',
-  '',
-  'seq or timestamp replays the addressed session history; pass at most one. seq is the session-wide write sequence shared by all keys, not a per-key write count; seq 0 is the empty state and values above the latest are clamped. Older positions may fail with HISTORY_UNAVAILABLE. timestamp accepts an ISO-8601 timestamp string or epoch milliseconds. When timestamp is used, the response includes seq and timestamp identifying the replay position; plain and seq reads return only the value. Replay options do not apply to @global.',
+  'Missing keys fail.',
 ].join('\n')
 
 const PUT_DESCRIPTION = [
   'Create or overwrite one value in the current session.',
   '',
-  'key is a dotted path and must not contain "@". value is any JSON value: object, array, string, number, boolean, or null. The write replaces the addressed value; missing intermediate objects are created and scalar intermediates are replaced. Array path segments must be numeric and must not skip beyond the current length. The receipt reports created or overwritten.',
+  'The receipt reports created or overwritten.',
 ].join('\n')
 
 const DEL_DESCRIPTION = [
   'Delete one key from the current session.',
   '',
-  'key is a dotted path and must not contain "@". Deletion fails when the key does not exist.',
+  'Fails when the key does not exist.',
 ].join('\n')
 
-const KEY_DESCRIPTION = 'Dotted path in the current session. Must be non-empty, must not contain "@" anywhere, and must not contain empty segments (for example "a..b").'
+const KEY_DESCRIPTION = 'Dotted path in the current session. Must be non-empty, must not contain "@" anywhere, and must not contain empty segments (for example "a..b"). Array path segments must be numeric and must not skip beyond the current length.'
 const GET_KEY_DESCRIPTION = 'Dotted path in your session, or @<full-session-id>.<path> for another session, or @global.<path>. Omit .<path> to read the whole value.'
-const VALUE_DESCRIPTION = 'Any lossless JSON value; the addressed key is replaced, not merged.'
+const VALUE_DESCRIPTION = 'Any lossless JSON value: object, array, string, number, boolean, or null. The addressed key is replaced, not merged; missing intermediate objects are created and scalar intermediates are replaced.'
 
 /** Resolve configuration defaults for direct calls without the loader schema. */
 function normalizeConfig(config) {

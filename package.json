@@ -1,6 +1,6 @@
 {
   "name": "dsh-json-db",
-  "version": "4.0.7",
+  "version": "4.0.8",
   "private": true,
   "description": "Session-scoped JSON database with checkpointed segmented redo logs and a read-only global file",
   "type": "module",
