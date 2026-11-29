@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tgz
+*.tgz.sha256
+*.zstd
+*.log
+github_pat
+github_pat.*
+.env
+.env.*
+.DS_Store

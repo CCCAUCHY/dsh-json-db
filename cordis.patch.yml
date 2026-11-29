@@ -1,0 +1,13 @@
+# 本 bundle 的补丁有意为空：安装后不会自动挂载任何插件行。
+# 请在你自己的 profile 的 cordis.patch.yml（或某个 agent preset 的补丁层）中加入：
+#
+# - insert:
+#     - id: json-db
+#       name: 'dsh-json-db'
+#       config:
+#         # 三个工具名的前缀：'' 得到 get/put/del；'db_' 得到 db_get/db_put/db_del。
+#         prefix: 'db_'
+#         # 可选：数据目录。相对路径相对 DSH_HOME；留空使用 $DSH_HOME/.dsh-json-db。
+#         # dataDir: '.dsh-json-db'
+#         # redoMaxBytes: 16777216
+[]

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "JSON 数据库",
+    "description": "每个会话独立的 JSON 存储，使用 checkpoint 和分段 redo 日志，带只读 global 文件。",
+    "detail": "docs/DETAIL.md"
+  }
+}

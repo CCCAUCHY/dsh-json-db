@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "JSON database",
+    "description": "Session-scoped JSON storage with checkpointed segmented redo logs and a read-only global file.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JSON database">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <ellipse cx="32" cy="18" rx="17" ry="6.5" fill="url(#g)"/>
+  <path d="M15 18v14c0 3.6 7.6 6.5 17 6.5s17-2.9 17-6.5V18" fill="none" stroke="url(#g)" stroke-width="4"/>
+  <path d="M15 32v14c0 3.6 7.6 6.5 17 6.5s17-2.9 17-6.5V32" fill="none" stroke="#60a5fa" stroke-width="4"/>
+  <circle cx="46" cy="45" r="5" fill="#22d3ee"/>
+  <path d="M43.5 45l2 2 3.5-4" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
