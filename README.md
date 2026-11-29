@@ -58,7 +58,7 @@
 | --- | --- |
 | `notes.today` | 当前会话命名空间，路径 `notes.today` |
 | `@<完整会话 id>.notes` | 另一个会话命名空间，只读；完整 id 是 `exec.agent.id` 的原值（可能带 `session-`，也可能是子代理裸 UUID） |
-| `@global.notes.today` | `global.json` 的 `notes.today` |
+| `@global.notes.today` | `@global` 的 `notes.today` |
 | `@global` / `@<完整会话 id>` | 省略路径时读取整个命名空间对象 |
 
 - 只支持普通路径、`@global` 和 `@<完整会话 id>`；不会自动补 `session-`，不会猜其他形式；`@self`、`@session:` 和其他别名都不存在。
@@ -66,6 +66,7 @@
 - `seq: 0` 表示 checkpoint 初始空状态（仅当前 checkpoint 起点为 0 时可用）。
 - `timestamp` 只接受 ISO-8601 字符串或 epoch 毫秒；checkpoint 之前的时间不可回放。
 - 全局文件没有 redo 日志，传 `seq` 或 `timestamp` 会报 `UNSUPPORTED_HISTORY`。
+- 默认读取和按 `seq` 读取返回 `{key, namespace, value}`；按 `timestamp` 读取额外返回 `{seq, timestamp}` 表示实际回放位置。
 - 键不存在时报 `KEY_NOT_FOUND`。
 
 ### `put`

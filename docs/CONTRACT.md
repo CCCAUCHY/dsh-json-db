@@ -3,7 +3,7 @@
 | 项 | 值 |
 | --- | --- |
 | 包名 | `dsh-json-db` |
-| 版本 | `4.0.6` |
+| 版本 | `4.0.7` |
 | 适用 DSH | `0.2.2-rc.5` |
 | 插件行名 | `json-db` |
 | 工具 | `get`、`put`、`del`（可加前缀） |
@@ -70,13 +70,13 @@
 
 参数：`key` 必填；`seq` 与 `timestamp` 最多一个。
 
-- 返回 `{key, namespace, value, seq, timestamp}`。
-- `seq` 是本次读取使用的会话 journal 序号；不是被读键最后写入的序号。
-- `seq` 非负整数；`0` = 初始空 checkpoint；当前 checkpoint 之前的 seq 不可用，报 `HISTORY_UNAVAILABLE`；大于最新值按最新值处理。
-- `timestamp` 只接受 ISO-8601 或 epoch 毫秒；checkpoint 之前的时间不可用，报 `HISTORY_UNAVAILABLE`。
-- 全局命名空间没有 redo，传 `seq`/`timestamp` 报 `UNSUPPORTED_HISTORY`。
+- 默认读取和 `seq` 读取返回 `{key, namespace, value}`。
+- `timestamp` 读取额外返回 `{seq, timestamp}`，表示实际回放到的位置；其他读取不返回这两个字段。
+- `seq` 非负整数；`0` = 初始空状态；过旧的位置可能报 `HISTORY_UNAVAILABLE`；大于最新值按最新值处理。
+- `timestamp` 只接受 ISO-8601 或 epoch 毫秒；过旧的时间可能报 `HISTORY_UNAVAILABLE`。
+- `@global` 不接受 `seq`/`timestamp`，会报 `UNSUPPORTED_HISTORY`。
 - 键不存在一律报 `KEY_NOT_FOUND`。
-- 返回的 `timestamp` 是目标 journal 位置的记录时间，空/checkpoint 状态可能为 `null`。
+- 返回的 `timestamp` 是实际回放位置的时间；空状态可能为 `null`。
 
 ### 5.2 put
 

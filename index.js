@@ -35,25 +35,25 @@ export const Config = z.object({
 const GET_DESCRIPTION = [
   'Read one value from the JSON database.',
   '',
-  'key is a dotted path. "notes.today" reads your own session namespace. "@<full-session-id>.notes" reads another session (read-only; the full id is the exact value of exec.agent.id (top-level ids may start with "session-"; child-agent ids may be bare UUIDs)). "@global.notes" reads the user-edited global.json. Missing keys fail.',
+  'key is a dotted path. "notes.today" reads the current session. "@<full-session-id>.notes" reads another session (read-only); use the exact session ID. "@global.notes" reads the global data. Missing keys fail.',
   '',
-  'seq or timestamp replays the addressed session namespace\'s put/del history. Pass at most one. seq is the session-wide journal sequence shared by all keys, not a per-key write count; seq 0 is the empty state only for the initial checkpoint, and values above the latest are clamped. Older positions fail with HISTORY_UNAVAILABLE. timestamp accepts an ISO-8601 timestamp string or epoch milliseconds; timestamps before the current checkpoint fail with HISTORY_UNAVAILABLE. The result seq/timestamp identify the replay position, not necessarily the addressed key\'s last write. The global file has no redo log, so it does not accept replay arguments.',
+  'seq or timestamp replays the addressed session history; pass at most one. seq is the session-wide write sequence shared by all keys, not a per-key write count; seq 0 is the empty state and values above the latest are clamped. Older positions may fail with HISTORY_UNAVAILABLE. timestamp accepts an ISO-8601 timestamp string or epoch milliseconds. When timestamp is used, the response includes seq and timestamp identifying the replay position; plain and seq reads return only the value. Replay options do not apply to @global.',
 ].join('\n')
 
 const PUT_DESCRIPTION = [
-  'Create or overwrite one value in your own session namespace.',
+  'Create or overwrite one value in the current session.',
   '',
-  'key is a dotted path and must not contain "@". value is any JSON value: object, array, string, number, boolean, or null. The write applies to the latest state and replaces the addressed value; missing intermediate objects are created and scalar intermediates are replaced. Array path segments must be numeric and must not skip beyond the current length. The receipt reports created or overwritten.',
+  'key is a dotted path and must not contain "@". value is any JSON value: object, array, string, number, boolean, or null. The write replaces the addressed value; missing intermediate objects are created and scalar intermediates are replaced. Array path segments must be numeric and must not skip beyond the current length. The receipt reports created or overwritten.',
 ].join('\n')
 
 const DEL_DESCRIPTION = [
-  'Delete one key from your own session namespace.',
+  'Delete one key from the current session.',
   '',
-  'key is a dotted path and must not contain "@". Deletion applies to the latest state and fails when the key does not exist.',
+  'key is a dotted path and must not contain "@". Deletion fails when the key does not exist.',
 ].join('\n')
 
-const KEY_DESCRIPTION = 'Dotted path in your own session namespace. Must be non-empty, must not contain "@" anywhere, and must not contain empty segments (for example "a..b").'
-const GET_KEY_DESCRIPTION = 'Dotted path in your session, or @<full-session-id>.<path> for another session (the full id is the exact value of exec.agent.id), or @global.<path>. Omit .<path> to read the whole namespace object.'
+const KEY_DESCRIPTION = 'Dotted path in the current session. Must be non-empty, must not contain "@" anywhere, and must not contain empty segments (for example "a..b").'
+const GET_KEY_DESCRIPTION = 'Dotted path in your session, or @<full-session-id>.<path> for another session, or @global.<path>. Omit .<path> to read the whole value.'
 const VALUE_DESCRIPTION = 'Any lossless JSON value; the addressed key is replaced, not merged.'
 
 /** Resolve configuration defaults for direct calls without the loader schema. */
@@ -140,8 +140,8 @@ export async function apply(ctx, config) {
     description: GET_DESCRIPTION,
     parameters: {
       key: { type: 'string', required: true, description: GET_KEY_DESCRIPTION },
-      seq: { type: 'integer', description: 'Replay the addressed session to a session-wide journal sequence (not a per-key write count); 0 = empty state, values above latest are clamped. Omit timestamp when set.' },
-      timestamp: { oneOf: [{ type: 'string' }, { type: 'number' }], description: 'Replay the addressed session to the latest put/del at or before this ISO-8601 timestamp or epoch milliseconds. Omit seq when set.' },
+      seq: { type: 'integer', description: 'Replay the addressed session to a session-wide write sequence (not a per-key write count); 0 = empty state, values above latest are clamped. Omit timestamp when set.' },
+      timestamp: { oneOf: [{ type: 'string' }, { type: 'number' }], description: 'Replay the addressed session to the latest value at or before this ISO-8601 timestamp or epoch milliseconds. Omit seq when set.' },
     },
     output: {
       schema: { type: 'json' },
@@ -161,20 +161,21 @@ export async function apply(ctx, config) {
         const result = await database.read(target.path, { seq: args.seq, timestamp: args.timestamp })
         if (!result.found) {
           const replay = args.seq !== undefined || args.timestamp !== undefined
-            ? ' at journal position ' + String(result.seq)
+            ? ' at replay position ' + String(result.seq)
             : ''
           throw new DbError('KEY_NOT_FOUND', 'key ' + JSON.stringify(args.key) + ' does not exist in session namespace ' + JSON.stringify(target.id) + replay)
         }
-        return {
+        const response = {
           key: args.key,
           namespace: 'session:' + target.id,
           value: result.value,
-          seq: result.seq,
-          timestamp: result.at,
         }
+        return args.timestamp === undefined
+          ? response
+          : { ...response, seq: result.seq, timestamp: result.at }
       }
       if (args.seq !== undefined || args.timestamp !== undefined) {
-        throw new DbError('UNSUPPORTED_HISTORY', 'global files have no redo log; seq/timestamp is only available for session namespaces')
+        throw new DbError('UNSUPPORTED_HISTORY', '@global does not accept seq or timestamp')
       }
       const data = await global.read()
       const found = getAtPath(data, target.path)
@@ -185,8 +186,6 @@ export async function apply(ctx, config) {
         key: args.key,
         namespace: 'global',
         value: found.value,
-        seq: null,
-        timestamp: null,
       }
     },
   }))

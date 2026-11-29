@@ -54,7 +54,6 @@ test('get/put/del persist session values, report actions, and replay history', a
 
   const read = await get.execute({ key: 'notes.today' }, exec)
   assert.deepEqual(read.value, { name: 'alice', age: 20 })
-  assert.equal(read.seq, 1)
 
   await new Promise(resolve => setTimeout(resolve, 12))
   const overwritten = await put.execute({ key: 'notes.today', value: true }, exec)
@@ -64,8 +63,12 @@ test('get/put/del persist session values, report actions, and replay history', a
 
   const replay = await get.execute({ key: 'notes.today', seq: 1 }, exec)
   assert.deepEqual(replay.value, { name: 'alice', age: 20 })
+  assert.equal(Object.hasOwn(replay, 'seq'), false)
+  assert.equal(Object.hasOwn(replay, 'timestamp'), false)
   const timed = await get.execute({ key: 'notes.today', timestamp: created.timestamp }, exec)
   assert.deepEqual(timed.value, { name: 'alice', age: 20 })
+  assert.equal(timed.seq, 1)
+  assert.equal(timed.timestamp, created.timestamp)
   await assert.rejects(get.execute({ key: 'missing' }, exec), /KEY_NOT_FOUND/)
 
   const removed = await del.execute({ key: 'notes.today' }, exec)
@@ -108,6 +111,8 @@ test('sessions can read each other but cannot write another namespace; global is
   const global = await get.execute({ key: '@global.notes.today' }, execFor(first))
   assert.equal(global.value, true)
   assert.equal(global.namespace, 'global')
+  assert.equal(Object.hasOwn(global, 'seq'), false)
+  assert.equal(Object.hasOwn(global, 'timestamp'), false)
   assert.equal(await readFile(join(dataDir, 'global.redo.jsonl'), 'utf8').then(() => true, () => false), false)
   await assert.rejects(get.execute({ key: '@global.notes.today', seq: 1 }, execFor(first)), /UNSUPPORTED_HISTORY/)
   await assert.rejects(put.execute({ key: '@global.notes.today', value: false }, execFor(first)), /must not contain "@"/)
