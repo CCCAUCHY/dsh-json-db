@@ -17,6 +17,8 @@
 
 ## 安装与挂载
 
+需要 DeepSeek Harness `0.2.2-rc.5` 或更新版本。
+
 本 bundle 的 [cordis.patch.yml](cordis.patch.yml) **有意为空补丁**（只有注释和 `[]`），安装 bundle 不会自动挂载任何插件行。
 
 1. 在 **Plugins** > **Add plugin** 选择本目录（绝对路径）安装；
